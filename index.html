@@ -7,7 +7,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
+<link rel="preconnect" href="https://www.wikidata.org" crossorigin>
+<link rel="preconnect" href="https://commons.wikimedia.org" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--ground:#0b0b0b;--deep:#0b0b0b;--ink:#f4f4f2;--soft:#262626}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -24,16 +28,12 @@ button{cursor:pointer;border:0;background:none}
   padding:0 max(20px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .who{position:absolute;inset:0 0 auto 0;height:max(125vw,64%);transform-origin:50% 30%;animation:drift 18s ease-out both}
 .who canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.who .lines{animation:etch 2.4s cubic-bezier(.3,0,.2,1) both}
-.who .photo{opacity:0;transition:opacity 1.6s ease}
-.card.signed .photo{opacity:.9}
 .card::before{content:"";position:absolute;z-index:1;inset:0 0 auto 0;height:130px;background:linear-gradient(#0b0b0bd9,#0b0b0b00);pointer-events:none}
 .intro::before{display:none}
 #say:not(:empty){background:var(--ink);color:var(--deep);font-weight:700;font-size:15px;line-height:1;padding:8px 12px;border-radius:99px;margin-top:-5px}
 @keyframes drift{from{transform:scale(1.09)}to{transform:scale(1)}}
-@keyframes etch{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 
-.sig{position:relative;margin:0 auto 18px;flex:none}
+.sig{position:relative;z-index:2;margin:0 auto 18px;flex:none}
 .sig canvas,.sig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .sig svg{pointer-events:none;opacity:0;transition:opacity .5s}
 .sig svg.on{opacity:1}
@@ -69,10 +69,18 @@ body:not(.met) #bar button:not(#next){display:none}
 #say{position:fixed;z-index:4;top:calc(18px + env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));pointer-events:none;text-align:right}
 
 /* intro */
-.intro{justify-content:center}
-.intro .sig{margin-bottom:8px}
-.intro .text{text-align:center;min-height:96px}
-.intro .role{margin:auto;font-size:20px;max-width:22em}
+.intro{justify-content:center;padding-bottom:0;text-align:center}
+.intro h1{font-size:clamp(44px,15vw,250px);letter-spacing:-.06em;line-height:1;margin:0}
+.intro svg{display:block;width:min(74vw,860px);margin:2vw auto 0;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;overflow:visible}
+.intro path{stroke-dasharray:1;animation:sign 2.2s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes sign{0%{stroke-dashoffset:1}50%,62%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+.intro .role{margin:22px auto 0;font-size:20px;max-width:24em}
+body:not(.met) #brand,body:not(.met):not(.err) #bar{visibility:hidden}
+/* the name rises out of a hidden edge, word by word */
+.card:not(.intro) h1{opacity:1;transform:none}
+h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em .05em .14em 0;margin:-.06em 0 -.14em}
+h1 .w>span{display:inline-block;transform:translateY(125%);transition:transform .9s cubic-bezier(.16,1,.3,1) calc(var(--i)*90ms)}
+.signed h1 .w>span{transform:none}
 
 /* facts sheet */
 #sheet{position:fixed;z-index:10;inset:auto 0 0 0;max-height:86%;overflow-y:auto;overscroll-behavior:contain;background:var(--ink);color:var(--deep);border-radius:28px 28px 0 0;
@@ -95,8 +103,8 @@ dt{font-size:15px;line-height:1.3}dd{margin:0;font-size:44px;line-height:1.05;le
 
 @media(min-width:900px){
   .who{inset:0 0 0 42%;height:auto;-webkit-mask-image:linear-gradient(90deg,#0000,#000 55%);mask-image:linear-gradient(90deg,#0000,#000 55%)}
-  .card:not(.intro){padding:0 5vw 128px}
-  .sig{margin:0 0 28px}.intro .sig{margin-inline:auto}
+  .card:not(.intro){padding:0 5vw 128px}.intro .role{font-size:22px}.card:not(.intro) .text{max-width:46vw}
+  .sig{margin:0 0 28px}
   h1{font-size:clamp(56px,6vw,96px)}h1.long{font-size:clamp(44px,4.6vw,70px)}
   .text{min-height:230px}.role{font-size:19px}
   .fact1{display:block;max-width:40ch;margin:18px 0 0;font-size:18px}
@@ -111,7 +119,7 @@ dt{font-size:15px;line-height:1.3}dd{margin:0;font-size:44px;line-height:1.05;le
 <body>
 <div id="brand">Undersigned</div>
 <div id="say" role="status" aria-live="polite"></div>
-<main id="deck"></main>
+<main id="deck"><section class="card intro" id="open"><h1>Undersigned</h1><svg viewBox="0 0 600 70" aria-hidden="true"><path pathLength="1" d="M8 40C120 8 250 2 330 14c60 9 30 40-14 38-40-2-20-34 60-38 90-5 150 6 216 20"/></svg><p class="role">Famous people, by their autograph.</p></section></main>
 <nav id="bar" aria-label="Card controls">
   <button id="back" class="round" aria-label="Previous person" disabled><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
   <button id="replay" class="round" aria-label="Write the autograph again" disabled><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
@@ -177,50 +185,91 @@ function facts(article,name){
 }
 
 async function person(title,colour){
-  const w=await api('en.wikipedia.org',{action:'query',titles:title,redirects:'1',prop:'extracts|pageimages|pageprops|description|info',explaintext:'1',piprop:'thumbnail|name',pithumbsize:'960',inprop:'url'});
+  const w=await api('en.wikipedia.org',{action:'query',titles:title,redirects:'1',prop:'pageimages|pageprops|description|info',piprop:'thumbnail|name',pithumbsize:'960',inprop:'url'});
   const p=w.query?.pages?.[0], qid=p?.pageprops?.wikibase_item;
   if(!qid||!p.thumbnail)throw new Skip('no page or picture');
+  const face=picture(p.thumbnail.source);face.catch(()=>{});      // start the photo straight away
   const [sigs,born,died]=await Promise.all(['P109','P569','P570'].map(x=>claim(qid,x)));
-  if(!sigs.length)throw new Skip('no signature');
+  if(!sigs.length){skip.add(title);try{localStorage.setItem('undersigned-skip',JSON.stringify([...skip]))}catch{}throw new Skip('no signature')}
   const file=sigs.find(f=>/\.svg$/i.test(f))||sigs[0];
   const c=await api('commons.wikimedia.org',{action:'query',titles:`File:${file}|File:${p.pageimage}`,prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'960'});
   const info=n=>c.query.pages.find(x=>x.title.replace(/_/g,' ')===('File:'+n).replace(/_/g,' '))?.imageinfo?.[0];
   const si=info(file), pi=info(p.pageimage);
   if(!si)throw new Skip('signature missing');
-  const [sb,pb]=await Promise.all([picture(si.thumburl||si.url),picture(p.thumbnail.source)]);
-  const name=p.title.replace(/\s*\(.*\)$/,''), f=facts(p.extract||'',name);
+  const [sb,pb]=await Promise.all([picture(si.thumburl||si.url),face]);
+  const name=p.title.replace(/\s*\(.*\)$/,'');
   const credit=(i,what)=>i&&{what,url:i.descriptionurl,by:plain(i.extmetadata?.Artist?.value).slice(0,90),licence:plain(i.extmetadata?.LicenseShortName?.value)};
-  return {name,colour,url:p.fullurl,role:p.description||'',years:year(born[0])+(died.length?'–'+year(died[0]):''),alive:!died.length,...f,
-    ink:analyse(sb,colour[2]),art:portrait(pb,colour),credits:[credit(pi,'Photo'),credit(si,'Autograph')].filter(Boolean)};
+  const card={name,colour,look:looks++%4,url:p.fullurl,role:p.description||'',years:year(born[0])+(died.length?'–'+year(died[0]):''),alive:!died.length,intro:'',facts:[],
+    ink:analyse(sb,colour[2]),art:portrait(pb),credits:[credit(pi,'Photo'),credit(si,'Autograph')].filter(Boolean)};
+  card.more=api('en.wikipedia.org',{action:'query',titles:p.title,prop:'extracts',explaintext:'1'}).then(j=>Object.assign(card,facts(j.query.pages[0].extract||'',name))).catch(()=>{});
+  return card;
 }
 
-/* ---------- picture: duotone photo + banknote engraving ---------- */
-function portrait(img,[ground,deep]){
+/* ---------- picture: a grey photo that a shader keeps re-printing in a seamless loop ---------- */
+function portrait(img){
   const W=720,H=900,s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
-  const photo=canvas(W,H),g=photo.getContext('2d',{willReadFrequently:true});
+  const c=canvas(W,H),g=c.getContext('2d',{willReadFrequently:true});
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,(W-w)/2,(H-h)*.12,w,h);
-  const d=g.getImageData(0,0,W,H),px=d.data,lum=new Uint8Array(W*H),hist=new Uint32Array(256);
-  for(let i=0;i<lum.length;i++){lum[i]=px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11;hist[lum[i]]++}
-  let lo=0,hi=255,n=0;while((n+=hist[lo])<lum.length*.02)lo++;n=0;while((n+=hist[hi])<lum.length*.04)hi--;
-  const A=rgb(deep),B=[172,172,170],lut=new Float32Array(256);
-  for(let i=0;i<256;i++)lut[i]=Math.min(1,Math.max(0,(i-lo)/Math.max(30,hi-lo)));
-  for(let i=0;i<lum.length;i++){const t=lut[lum[i]];for(let k=0;k<3;k++)px[i*4+k]=A[k]+(B[k]-A[k])*t}
-  g.putImageData(d,0,0);
-  const lines=canvas(W,H),l=lines.getContext('2d');l.fillStyle='#bdbdbb';
-  for(let y=4;y<H;y+=8){
-    const up=[],down=[];
-    for(let x=0;x<=W;x+=4){
-      const yy=y+Math.sin(x/46+y/90)*5, X=Math.min(W-1,x), Y=Math.min(H-1,Math.max(0,yy|0));
-      const t=lut[lum[Y*W+X]]**1.2*3.7; up.push([x,yy-t]);down.push([x,yy+t]);
-    }
-    l.beginPath();up.concat(down.reverse()).forEach(([x,y],i)=>i?l.lineTo(x,y):l.moveTo(x,y));l.fill();
+  const d=g.getImageData(0,0,W,H),px=d.data,hist=new Uint32Array(256),N=W*H,lum=new Uint8Array(N);
+  for(let i=0;i<N;i++){lum[i]=px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11;hist[lum[i]]++}
+  let lo=0,hi=255,n=0;while((n+=hist[lo])<N*.02)lo++;n=0;while((n+=hist[hi])<N*.04)hi--;
+  for(let i=0;i<N;i++){const t=Math.min(255,Math.max(0,(lum[i]-lo)/Math.max(30,hi-lo)*255));px[i*4]=px[i*4+1]=px[i*4+2]=t}
+  g.putImageData(d,0,0);return c;
+}
+const LOOP=9; // seconds; every motion below fits a whole number of times into it
+const SHADER=`precision highp float;varying vec2 v;uniform sampler2D tex;uniform float t,grow,photo,look,touch;uniform vec2 at;
+const float P=6.2831853;
+float bayer(vec2 a){float r=0.,k=.25;for(int i=0;i<3;i++){vec2 b=mod(floor(a),2.);r+=k*mod(b.x*2.+b.y*3.,4.);k*=.25;a/=2.;}return r;}
+void main(){
+  float ph=t*P;vec2 u=v,q=vec2(u.x,u.y*1.25);
+  u.x+=.0035*sin(u.y*16.+ph);u.y+=.0035*sin(u.x*13.-ph);           // the picture breathes a little
+  float L=texture2D(tex,u).r,ink;
+  if(look<.5){                                                      // engraved waves
+    float y=q.y*92.+.75*sin(q.x*13.+ph)+.5*sin(q.y*9.-ph)-t*9.;
+    float d=abs(fract(y)-.5)*2.;ink=smoothstep(-.16,.16,pow(L,1.15)*.95*grow-d);
+  }else if(look<1.5){                                               // halftone dots
+    vec2 g=mat2(.7071,-.7071,.7071,.7071)*q*64.+vec2(t*6.,0.);
+    vec2 c=fract(g)-.5;float R=sqrt(L)*.66*grow*(1.+.13*sin(q.x*9.+q.y*7.-ph*2.));ink=smoothstep(-.09,.09,R-length(c));
+  }else if(look<2.5){                                               // rings spreading up from the autograph
+    float R=length(q-vec2(.5,1.12)),y=R*88.-t*18.+.35*sin(atan(1.12-q.y,q.x-.5)*6.+ph);
+    float d=abs(fract(y)-.5)*2.;ink=smoothstep(-.16,.16,pow(L,1.15)*.95*grow-d);
+  }else{                                                            // pixel dither
+    vec2 c=floor(q*150.);float l=texture2D(tex,vec2((c.x+.5)/150.,(c.y+.5)/187.5)).r;
+    ink=step(bayer(c)+.04,l*grow*(1.+.2*sin(c.y*.07+c.x*.03-ph*2.)));
   }
-  for(const c of [g,l]){ // melt the lower edge into the ground colour
-    const f=c.createLinearGradient(0,H*.5,0,H*.98);f.addColorStop(0,'#0000');f.addColorStop(1,'#000');
-    c.globalCompositeOperation='destination-out';c.fillStyle=f;c.fillRect(0,0,W,H);
-  }
-  photo.className='photo';lines.className='lines';
-  return [lines,photo];
+  float s=fract((v.y+v.x*.35)/1.35-t);                              // a band of pure print sweeps through
+  float band=smoothstep(.14,.3,s)*(1.-smoothstep(.55,.74,s));
+  float near=touch*(1.-smoothstep(.1,.34,distance(q,vec2(at.x,at.y*1.25))));
+  float m=photo*max(near,1.-band*.92);
+  float grey=mix(ink*.74,L*(.52+.16*ink),m);
+  float fade=1.-smoothstep(.5,.97,v.y);
+  gl_FragColor=vec4(vec3(mix(.043,max(.043,grey),fade)),1.);
+}`;
+function printer(src,look){
+  const c=canvas(864,1080),gl=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
+  if(!gl){const g=c.getContext('2d');g.globalAlpha=.7;g.fillStyle='#0b0b0b';g.drawImage(src,0,0,864,1080);return {c,stop(){},signed(){},touch(){}}}
+  const pr=gl.createProgram();
+  for(const [k,code] of [[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x+1.,1.-p.y)/2.;gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,SHADER]]){const s=gl.createShader(k);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(pr,s)}
+  gl.linkProgram(pr);gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  for(const [k,x] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x);
+  const U={};for(const n of ['t','grow','photo','look','touch','at'])U[n]=gl.getUniformLocation(pr,n);
+  gl.uniform1f(U.look,look);
+  let on=true,t0=performance.now(),last=0,sign=0,touch=0,want=0,at=[.5,.4];
+  const ease=x=>1-(1-Math.min(1,Math.max(0,x)))**3;
+  const draw=now=>{
+    if(!on)return;
+    if(!calm)requestAnimationFrame(draw);
+    if(now-last<30||document.hidden||document.body.classList.contains('reading'))return;last=now; // about 30 pictures a second is plenty
+    const e=(now-t0)/1000;touch+=(want-touch)*.12;
+    gl.uniform1f(U.t,calm?0:(e/LOOP)%1);gl.uniform1f(U.grow,calm?1:ease(e/1.8));gl.uniform1f(U.photo,calm?1:sign?ease((now-sign)/1800):0);
+    gl.uniform1f(U.touch,touch);gl.uniform2f(U.at,at[0],at[1]);gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+  requestAnimationFrame(draw);
+  return {c,signed(){sign||=performance.now()},touch(e){want=e?1:0;if(e){const r=c.getBoundingClientRect(),k=Math.max(r.width/864,r.height/1080),w=864*k,h=1080*k;at=[(e.clientX-r.left-(r.width-w)*.5)/w,(e.clientY-r.top-(r.height-h)*.2)/h]}},
+    stop(){on=false;gl.getExtension('WEBGL_lose_context')?.loseContext()}};
 }
 
 /* ---------- autograph: find the ink, find the pen's path, measure it ---------- */
@@ -315,28 +364,33 @@ function analyse(img,ink){
 
 /* ---------- one card on screen ---------- */
 function build(p){
-  const card=el('section','card'+(p.intro===true?' intro':''));
+  const card=el('section','card');
   ['--ground','--deep','--ink'].forEach((v,i)=>card.style.setProperty(v,p.colour[i]));
-  if(p.art){const who=el('div','who');who.append(...p.art);card.append(who)}
+  const print=printer(p.art,p.look),who=el('div','who');who.append(print.c);card.append(who);
   const sig=el('div','sig'),a=p.ink,ink=canvas(a.w,a.h);
-  sig.setAttribute('role','img');sig.setAttribute('aria-label',p.art?'Autograph of '+p.name:p.name);
+  sig.setAttribute('role','img');sig.setAttribute('aria-label','Autograph of '+p.name);
   const mw=innerWidth>=900?innerWidth*.62:innerWidth-40,mh=innerHeight*(innerHeight<560?.4:innerWidth>=900?.4:.28),s=Math.min(mw/a.w,mh/a.h);
   sig.style.width=a.w*s+'px';sig.style.height=a.h*s+'px';
   sig.append(ink);card.append(sig);
   const text=el('div','text');
-  if(p.art){
-    text.append(el('h1',p.name.length>15?'long':'',p.name),el('p','role',[p.years&&(p.alive?'Born '+p.years:p.years),p.role].filter(Boolean).join(', ')));
-    if(p.facts[0])text.append(el('p','fact1',p.facts[0]));
-  }else text.append(el('p','role',p.role));
+  const h=el('h1',p.name.length>15?'long':'');h.setAttribute('aria-label',p.name);
+  p.name.split(' ').forEach((n,i)=>{const w=el('span','w');w.setAttribute('aria-hidden','true');const q=el('span','',n);q.style.setProperty('--i',i);w.append(q);h.append(i?' ':'',w)});
+  text.append(h,el('p','role',[p.years&&(p.alive?'Born '+p.years:p.years),p.role].filter(Boolean).join(', ')));
+  const f1=el('p','fact1');text.append(f1);p.more.then(()=>f1.textContent=p.facts[0]||'');
   card.append(text);
-  return {p,card,sig,ink,scale:s,run:0};
+  return {p,card,sig,ink,scale:s,run:0,print};
+}
+/* keep the autograph clear of the logo, whatever its shape */
+function fit(v){
+  const top=v.sig.offsetTop,h=v.sig.offsetHeight,w=v.sig.offsetWidth,room=top+h-(innerHeight<560?56:112);
+  if(h>room&&room>30){const k=room/h;v.sig.style.width=w*k+'px';v.sig.style.height=h*k+'px';v.scale*=k}
 }
 
 async function write(v,{measure=true,quick=false}={}){
   const run=++v.run,a=v.p.ink,g=v.ink.getContext('2d'),mask=canvas(a.w,a.h),m=mask.getContext('2d');
   v.sig.querySelectorAll('svg,.tag').forEach(e=>e.remove());
   g.clearRect(0,0,a.w,a.h);v.shown=0;
-  if(calm){g.drawImage(a.full,0,0);v.card.classList.add('signed');return}
+  if(calm){g.drawImage(a.full,0,0);v.print.signed();v.card.classList.add('signed');return}
   m.lineCap=m.lineJoin='round';m.strokeStyle='#000';
   // time for each stroke: pen slows a little in tight curves, short pause between strokes
   const time=quick?900:Math.min(4200,1500+a.len*.9),gap=quick?0:Math.min(110,900/a.path.length);
@@ -364,7 +418,7 @@ async function write(v,{measure=true,quick=false}={}){
     };requestAnimationFrame(frame)});
   if(run!==v.run||!v.card.isConnected)return;
   g.globalCompositeOperation='copy';g.drawImage(a.full,0,0);g.globalCompositeOperation='source-over';
-  v.card.classList.add('signed');
+  v.card.classList.add('signed');v.print.signed();
   if(measure)readout(v,run);
 }
 
@@ -376,7 +430,7 @@ async function readout(v,run){
   add(`M0 ${k}V0H${k}M${w-k} 0H${w}V${k}M${w} ${h-k}V${h}H${w-k}M${k} ${h}H0V${h-k}`);
   for(let i=1;i<6;i++){const x=w*i/6;add(`M${x-r*h/2} ${h}L${x+r*h/2} 0`,true)}
   v.sig.append(svg);
-  const tags=[[`${Math.abs(a.slant)}° ${a.slant<0?'back':'forward'} slant`,'left:0;top:-30px'],[`${a.loops} ${a.loops===1?'loop':'loops'}`,'right:0;top:-30px']].map(([t,s])=>{const e=el('span','tag',t);e.style.cssText=s;v.sig.append(e);return e});
+  const tags=[[`${Math.abs(a.slant)}° ${a.slant<0?'back':'forward'} slant`,'left:0;top:-30px'],[`${a.loops} ${a.loops===1?'loop':'loops'}`,v.sig.offsetWidth<250?'left:calc(100% + 10px);bottom:0':'right:0;top:-30px']].map(([t,s])=>{const e=el('span','tag',t);e.style.cssText=s;v.sig.append(e);return e});
   await wait(60);svg.classList.add('on');
   for(const t of tags){await wait(260);t.classList.add('on')}
   await wait(2300);if(run!==v.run)return;
@@ -384,13 +438,18 @@ async function readout(v,run){
 }
 
 /* ---------- the deck ---------- */
-let now=null,names=shuffle([...PEOPLE]),tint=1,ready=[],filling=null,busy=false,problem='';
+let skip=new Set();try{skip=new Set(JSON.parse(localStorage.getItem('undersigned-skip')||'[]'))}catch{}
+const everyone=()=>shuffle(PEOPLE.filter(n=>!skip.has(n)));
+// the first cards come from people very likely to have an autograph, so the opening is short
+const SURE='Albert Einstein|Marilyn Monroe|Walt Disney|Wolfgang Amadeus Mozart|Ludwig van Beethoven|Elvis Presley|Michael Jackson|Nikola Tesla|Charles Darwin|Barack Obama|John F. Kennedy|Winston Churchill|Abraham Lincoln|Mahatma Gandhi|Nelson Mandela|Charles Dickens|Sigmund Freud|Muhammad Ali|John Lennon|Leonardo da Vinci'.split('|');
+let looks=Math.random()*4|0;
+let now={card:$('open'),p:{},run:0},names=(l=>{const a=shuffle(SURE.filter(n=>!skip.has(n)));return [...l.filter(n=>!a.includes(n)),...a]})(everyone()),tint=1,ready=[],filling=null,busy=false,problem='';
 const past=[];
 async function fill(){            // three people are looked up at once, so skipped ones cost no waiting
   let fails=0;
   const look=async()=>{
     while(ready.length<3){
-      if(!names.length)names=shuffle([...PEOPLE]);
+      if(!names.length)names=everyone();
       const n=names.pop();
       try{ready.push(await person(n,COLOURS[tint++%COLOURS.length]));fails=0;fill.got?.();fill.got=null}
       catch(e){if(e instanceof Skip)continue;console.warn(n,e);problem=e.message||e.name;names.unshift(n);if(++fails>5)throw e;await wait(900*fails)}
@@ -408,12 +467,12 @@ async function take(){
 }
 function show(p,x=innerWidth/2,y=innerHeight){
   const old=now,v=now=build(p);
-  $('deck').append(v.card);
+  $('deck').append(v.card);fit(v);
   ['--ground','--deep','--ink'].forEach((n,i)=>document.documentElement.style.setProperty(n,p.colour[i]));
   document.querySelector('meta[name=theme-color]').content=p.colour[0];
   if(old){old.run++;
-    if(calm)old.card.remove();
-    else old.card.animate({transform:['none','scale(.92)'],opacity:[1,.25]},{duration:700,easing:'ease-out',fill:'forwards'}),v.card.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`]},{duration:750,easing:'cubic-bezier(.5,0,.15,1)'}).finished.finally(()=>old.card.remove())}
+    if(calm){old.card.remove();old.print?.stop()}
+    else old.card.animate({transform:['none','scale(.92)'],opacity:[1,.25]},{duration:700,easing:'ease-out',fill:'forwards'}),v.card.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`]},{duration:750,easing:'cubic-bezier(.5,0,.15,1)'}).finished.finally(()=>{old.card.remove();old.print?.stop()})}
   document.body.classList.toggle('met',!!p.art);$('back').disabled=!past.length;$('replay').disabled=$('about').disabled=!p.art;
   if(p.art)$('say').textContent='Who is signing?';
   setTimeout(()=>write(v,{measure:!!p.art}).then(()=>{if(now===v&&p.art)$('say').textContent=''}),old&&!calm?420:150);
@@ -428,19 +487,21 @@ async function next(x,y){
   }catch(e){
     $('say').textContent='';$('next').textContent='Try again';
     const r=now?.card.querySelector('.role');
-    if(r&&!now.p.art){r.textContent='Wikipedia can’t be reached from here. Open this page in a normal browser tab with internet, then try again. ('+problem+')';now.card.classList.add('signed')}
+    if(r&&!now.p.art){document.body.classList.add('err');r.textContent='Wikipedia can’t be reached from here. Open this page in a normal browser tab with internet, then try again. ('+problem+')';now.card.classList.add('signed')}
     else $('say').textContent='Wikipedia: '+problem;
   }finally{busy=false;$('bar').classList.remove('wait')}
 }
 function back(){if(busy||!past.length)return;const p=past.pop();if(now?.p.art)ready.unshift(now.p);show(p,0,innerHeight/2)}
 
 /* ---------- facts sheet ---------- */
-function openSheet(){
+async function openSheet(){
   const p=now?.p;if(!p?.art)return;
+  await Promise.race([p.more,wait(4000)]);if(now.p!==p)return;
+  document.body.classList.add('reading');
   const s=$('sheet'),top=el('div','top'),x=el('button','','×');x.setAttribute('aria-label','Close');x.onclick=closeSheet;
   top.append(el('h2','',p.name),x);s.replaceChildren(top);
   const cut=(t,n)=>{if(t.length<=n)return t;const c=t.slice(0,n),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('.\n'));return i>120?c.slice(0,i+1):c.replace(/\s\S*$/,'')+'…'};
-  s.append(el('p','',cut(p.intro,460)));
+  s.append(el('p','',cut(p.intro||p.role,460)));
   if(p.facts.length){const ul=el('ul');p.facts.forEach(f=>ul.append(el('li','',f)));s.append(el('h3','','Did you know'),ul)}
   const a=p.ink,dl=el('dl');
   for(const [n,t] of [[Math.abs(a.slant)+'°',a.slant<0?'leaning back':'leaning forward'],[a.loops,a.loops===1?'closed loop':'closed loops'],[a.lifts,a.lifts===1?'piece, never leaving the paper':'separate pieces of ink'],[a.stretch.toFixed(1)+'×','its own width, if you pulled the line straight']]){const d=el('div');d.append(el('dt','',t),el('dd','',n));dl.append(d)}
@@ -451,7 +512,7 @@ function openSheet(){
   src.append('Pen order is estimated from the finished autograph.');s.append(src);
   s.scrollTop=0;s.classList.add('open');$('veil').classList.add('on');x.focus({preventScroll:true});
 }
-function closeSheet(){if(!$('sheet').classList.contains('open'))return;$('sheet').classList.remove('open');$('veil').classList.remove('on');$('about').focus({preventScroll:true})}
+function closeSheet(){if(!$('sheet').classList.contains('open'))return;$('sheet').classList.remove('open');document.body.classList.remove('reading');$('veil').classList.remove('on');$('about').focus({preventScroll:true})}
 
 /* ---------- touch, mouse, keys ---------- */
 const mid=e=>{const r=e.currentTarget.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
@@ -462,6 +523,8 @@ $('deck').addEventListener('pointerdown',e=>{if(e.isPrimary)down=[e.clientX,e.cl
 $('deck').addEventListener('pointercancel',()=>down=null);
 $('deck').addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;
   if(dy<-50&&-dy>Math.abs(dx))openSheet();else if(dx>60)back();else if(dx<-60||Math.hypot(dx,dy)<12)next(e.clientX,e.clientY)});
+$('deck').addEventListener('pointermove',e=>now.print?.touch(e));
+for(const n of ['pointerleave','pointercancel'])$('deck').addEventListener(n,()=>now.print?.touch(null));
 let pull=null;
 $('sheet').addEventListener('touchstart',e=>pull=$('sheet').scrollTop<=0?e.touches[0].clientY:null,{passive:true});
 $('sheet').addEventListener('touchend',e=>{if(pull!=null&&e.changedTouches[0].clientY-pull>90&&$('sheet').scrollTop<=0)closeSheet()});
@@ -471,19 +534,11 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||(e.key===' '&&e.target===document.body)){e.preventDefault();next()}
   if(e.key==='ArrowLeft')back();if(e.key==='ArrowUp')openSheet()});
 let width=innerWidth;
-addEventListener('resize',()=>{if(innerWidth===width||!now)return;width=innerWidth;const p=now.p,v=build(p);now.run++;now.card.replaceWith(v.card);now=v;v.ink.getContext('2d').drawImage(p.ink.full,0,0);v.card.classList.add('signed')});
+addEventListener('resize',()=>{if(innerWidth===width||!now)return;width=innerWidth;if(!now.p.art)return;const p=now.p,v=build(p);now.run++;now.card.replaceWith(v.card);now.print.stop();now=v;fit(v);v.print.signed();v.ink.getContext('2d').drawImage(p.ink.full,0,0);v.card.classList.add('signed')});
 
-/* ---------- opening: the site signs its own name while the first people load ---------- */
-(async()=>{
-  stock().catch(()=>{});
-  const font='150px "Mrs Saint Delafield"';
-  await Promise.race([document.fonts.load(font,'Undersigned').catch(()=>{}),wait(1800)]);
-  const c=canvas(960,360),g=c.getContext('2d');g.font=`190px "Mrs Saint Delafield","Snell Roundhand","Segoe Script",cursive`;g.textAlign='center';g.fillText('Undersigned',480,230);
-  $('brand').hidden=true;
-  try{show({intro:true,name:'Undersigned',colour:COLOURS[0],role:'Famous people, by their autograph. Tap to meet one.',ink:analyse(c,COLOURS[0][2])})}catch{next()}
-  const go=next;$('next').textContent='Meet someone';
-  const seen=new MutationObserver(()=>{if(now?.p.art){$('brand').hidden=false;seen.disconnect()}});seen.observe($('deck'),{childList:true});
-})();
+/* ---------- opening: the logo is plain HTML, so it shows at once; the first person takes over when ready ---------- */
+stock().catch(()=>{});
+setTimeout(next,700);
 }
 </script>
 </body>
