@@ -30,12 +30,16 @@ button{cursor:pointer;border:0;background:none}
 .card{position:absolute;inset:0;background:var(--ground);color:var(--ink);overflow:hidden;
   display:flex;flex-direction:column;justify-content:flex-end;
   padding:0 max(20px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-.who{position:absolute;inset:0 0 auto 0;height:max(125vw,64%);transform-origin:50% 30%;animation:drift 18s ease-out both}
+.who{position:absolute;inset:0 0 auto 0;height:max(125vw,64%);transform-origin:50% 30%;animation:zoom 16s ease-in-out infinite alternate;will-change:transform}
 .who canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .card::before{content:"";position:absolute;z-index:1;inset:0 0 auto 0;height:130px;background:linear-gradient(#0b0b0bd9,#0b0b0b00);pointer-events:none}
 .intro::before{display:none}
 #say:not(:empty){background:var(--ink);color:var(--deep);font-weight:700;font-size:15px;line-height:1;padding:8px 12px;border-radius:99px;margin-top:-5px}
-@keyframes drift{from{transform:scale(1.09)}to{transform:scale(1)}}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.22)}}
+.who .lines{animation:etch 2.4s cubic-bezier(.3,0,.2,1) both}
+.who .photo{opacity:0;transition:opacity 1.6s ease}
+.card.signed .photo{opacity:.9}
+@keyframes etch{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 
 .sig{position:relative;z-index:2;margin:0 auto 18px;flex:none}
 .sig canvas,.sig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -59,16 +63,16 @@ h1.long{font-size:clamp(36px,10.6vw,46px)}
 /* controls, thumb height */
 #bar{position:fixed;z-index:5;inset:auto 0 0 0;display:flex;gap:8px;align-items:center;color:var(--ink);
   padding:0 max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-#bar button{height:64px;font-size:18px;font-weight:700;letter-spacing:-.01em;border-radius:99px;flex:none;transition:transform .15s,opacity .3s}
+#bar button{height:56px;font-size:17px;line-height:1;padding:0;font-weight:700;letter-spacing:-.01em;border-radius:99px;flex:none;transition:transform .15s,opacity .3s}
 #bar.wait #next{animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{opacity:.55}}
 #bar button:active{transform:scale(.96)}
-#bar .round{width:60px;background:var(--soft);display:grid;place-items:center}
-#about{padding:0 20px;background:var(--soft)}
-#next{flex:1 1 auto!important;background:var(--ink);color:var(--deep);font-weight:600}
+#bar .round{width:56px;background:var(--soft);display:grid;place-items:center}
+#about{flex:1 1 0!important;background:var(--soft)}
+#next{flex:1 1 0!important;background:var(--ink);color:var(--deep);font-weight:600}
 body:not(.met) #bar button:not(#next){display:none}
 #bar button:disabled{opacity:.35;cursor:default}
-#bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #brand{position:fixed;z-index:4;top:calc(18px + env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));font-weight:700;font-size:19px;letter-spacing:-.03em;pointer-events:none}
 #say{position:fixed;z-index:4;top:calc(18px + env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));pointer-events:none;text-align:right}
 
@@ -112,7 +116,7 @@ dt{font-size:15px;line-height:1.3}dd{margin:0;font-size:44px;line-height:1.05;le
   h1{font-size:clamp(56px,6vw,96px)}h1.long{font-size:clamp(44px,4.6vw,70px)}
   .text{min-height:230px}.role{font-size:19px}
   .fact1{display:block;max-width:40ch;margin:18px 0 0;font-size:18px}
-  #bar{padding:0 5vw 40px}#next{flex:0 0 220px!important}
+  #bar{padding:0 5vw 40px}#about,#next{flex:0 0 150px!important}
   #brand{left:5vw;top:32px}#say{right:5vw;top:32px}
   #sheet{inset:16px 16px 16px auto;width:480px;max-height:none;border-radius:28px;transform:translateX(110%)}
 }
@@ -203,77 +207,39 @@ async function person(title,colour){
   const [sb,pb]=await Promise.all([picture(si.thumburl||si.url),face]);
   const name=p.title.replace(/\s*\(.*\)$/,'');
   const credit=(i,what)=>i&&{what,url:i.descriptionurl,by:plain(i.extmetadata?.Artist?.value).slice(0,90),licence:plain(i.extmetadata?.LicenseShortName?.value)};
-  const card={name,colour,look:looks++%4,url:p.fullurl,role:p.description||'',years:year(born[0])+(died.length?'–'+year(died[0]):''),alive:!died.length,intro:'',facts:[],
-    ink:analyse(sb,colour[2]),art:portrait(pb),credits:[credit(pi,'Photo'),credit(si,'Autograph')].filter(Boolean)};
+  const card={name,colour,url:p.fullurl,role:p.description||'',years:year(born[0])+(died.length?'–'+year(died[0]):''),alive:!died.length,intro:'',facts:[],
+    ink:analyse(sb,colour[2]),art:portrait(pb,colour),credits:[credit(pi,'Photo'),credit(si,'Autograph')].filter(Boolean)};
   card.more=api('en.wikipedia.org',{action:'query',titles:p.title,prop:'extracts',explaintext:'1'}).then(j=>Object.assign(card,facts(j.query.pages[0].extract||'',name))).catch(()=>{});
   return card;
 }
 
-/* ---------- picture: a grey photo that a shader keeps re-printing in a seamless loop ---------- */
-function portrait(img){
+/* ---------- picture: duotone photo + banknote engraving ---------- */
+function portrait(img,[ground,deep]){
   const W=720,H=900,s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
-  const c=canvas(W,H),g=c.getContext('2d',{willReadFrequently:true});
+  const photo=canvas(W,H),g=photo.getContext('2d',{willReadFrequently:true});
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,(W-w)/2,(H-h)*.12,w,h);
-  const d=g.getImageData(0,0,W,H),px=d.data,hist=new Uint32Array(256),N=W*H,lum=new Uint8Array(N);
-  for(let i=0;i<N;i++){lum[i]=px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11;hist[lum[i]]++}
-  let lo=0,hi=255,n=0;while((n+=hist[lo])<N*.02)lo++;n=0;while((n+=hist[hi])<N*.04)hi--;
-  for(let i=0;i<N;i++){const t=Math.min(255,Math.max(0,(lum[i]-lo)/Math.max(30,hi-lo)*255));px[i*4]=px[i*4+1]=px[i*4+2]=t}
-  g.putImageData(d,0,0);return c;
-}
-const LOOP=9; // seconds; every motion below fits a whole number of times into it
-const SHADER=`precision highp float;varying vec2 v;uniform sampler2D tex;uniform float t,grow,photo,look,touch;uniform vec2 at;
-const float P=6.2831853;
-float bayer(vec2 a){float r=0.,k=.25;for(int i=0;i<3;i++){vec2 b=mod(floor(a),2.);r+=k*mod(b.x*2.+b.y*3.,4.);k*=.25;a/=2.;}return r;}
-void main(){
-  float ph=t*P;vec2 u=v,q=vec2(u.x,u.y*1.25);
-  u.x+=.0035*sin(u.y*16.+ph);u.y+=.0035*sin(u.x*13.-ph);           // the picture breathes a little
-  float L=texture2D(tex,u).r,ink;
-  if(look<.5){                                                      // engraved waves
-    float y=q.y*92.+.75*sin(q.x*13.+ph)+.5*sin(q.y*9.-ph)-t*9.;
-    float d=abs(fract(y)-.5)*2.;ink=smoothstep(-.16,.16,pow(L,1.15)*.95*grow-d);
-  }else if(look<1.5){                                               // halftone dots
-    vec2 g=mat2(.7071,-.7071,.7071,.7071)*q*64.+vec2(t*6.,0.);
-    vec2 c=fract(g)-.5;float R=sqrt(L)*.66*grow*(1.+.13*sin(q.x*9.+q.y*7.-ph*2.));ink=smoothstep(-.09,.09,R-length(c));
-  }else if(look<2.5){                                               // rings spreading up from the autograph
-    float R=length(q-vec2(.5,1.12)),y=R*88.-t*18.+.35*sin(atan(1.12-q.y,q.x-.5)*6.+ph);
-    float d=abs(fract(y)-.5)*2.;ink=smoothstep(-.16,.16,pow(L,1.15)*.95*grow-d);
-  }else{                                                            // pixel dither
-    vec2 c=floor(q*150.);float l=texture2D(tex,vec2((c.x+.5)/150.,(c.y+.5)/187.5)).r;
-    ink=step(bayer(c)+.04,l*grow*(1.+.2*sin(c.y*.07+c.x*.03-ph*2.)));
+  const d=g.getImageData(0,0,W,H),px=d.data,lum=new Uint8Array(W*H),hist=new Uint32Array(256);
+  for(let i=0;i<lum.length;i++){lum[i]=px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11;hist[lum[i]]++}
+  let lo=0,hi=255,n=0;while((n+=hist[lo])<lum.length*.02)lo++;n=0;while((n+=hist[hi])<lum.length*.04)hi--;
+  const A=rgb(deep),B=[172,172,170],lut=new Float32Array(256);
+  for(let i=0;i<256;i++)lut[i]=Math.min(1,Math.max(0,(i-lo)/Math.max(30,hi-lo)));
+  for(let i=0;i<lum.length;i++){const t=lut[lum[i]];for(let k=0;k<3;k++)px[i*4+k]=A[k]+(B[k]-A[k])*t}
+  g.putImageData(d,0,0);
+  const lines=canvas(W,H),l=lines.getContext('2d');l.fillStyle='#bdbdbb';
+  for(let y=4;y<H;y+=8){
+    const up=[],down=[];
+    for(let x=0;x<=W;x+=4){
+      const yy=y+Math.sin(x/46+y/90)*5, X=Math.min(W-1,x), Y=Math.min(H-1,Math.max(0,yy|0));
+      const t=lut[lum[Y*W+X]]**1.2*3.7; up.push([x,yy-t]);down.push([x,yy+t]);
+    }
+    l.beginPath();up.concat(down.reverse()).forEach(([x,y],i)=>i?l.lineTo(x,y):l.moveTo(x,y));l.fill();
   }
-  float s=fract((v.y+v.x*.35)/1.35-t);                              // a band of pure print sweeps through
-  float band=smoothstep(.14,.3,s)*(1.-smoothstep(.55,.74,s));
-  float near=touch*(1.-smoothstep(.1,.34,distance(q,vec2(at.x,at.y*1.25))));
-  float m=photo*max(near,1.-band*.92);
-  float grey=mix(ink*.74,L*(.52+.16*ink),m);
-  float fade=1.-smoothstep(.5,.97,v.y);
-  gl_FragColor=vec4(vec3(mix(.043,max(.043,grey),fade)),1.);
-}`;
-function printer(src,look){
-  const c=canvas(864,1080),gl=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
-  if(!gl){const g=c.getContext('2d');g.globalAlpha=.7;g.fillStyle='#0b0b0b';g.drawImage(src,0,0,864,1080);return {c,stop(){},signed(){},touch(){}}}
-  const pr=gl.createProgram();
-  for(const [k,code] of [[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x+1.,1.-p.y)/2.;gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,SHADER]]){const s=gl.createShader(k);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(pr,s)}
-  gl.linkProgram(pr);gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  const a=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
-  for(const [k,x] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x);
-  const U={};for(const n of ['t','grow','photo','look','touch','at'])U[n]=gl.getUniformLocation(pr,n);
-  gl.uniform1f(U.look,look);
-  let on=true,t0=performance.now(),last=0,sign=0,touch=0,want=0,at=[.5,.4];
-  const ease=x=>1-(1-Math.min(1,Math.max(0,x)))**3;
-  const draw=now=>{
-    if(!on)return;
-    if(!calm)requestAnimationFrame(draw);
-    if(now-last<30||document.hidden||document.body.classList.contains('reading'))return;last=now; // about 30 pictures a second is plenty
-    const e=(now-t0)/1000;touch+=(want-touch)*.12;
-    gl.uniform1f(U.t,calm?0:(e/LOOP)%1);gl.uniform1f(U.grow,calm?1:ease(e/1.8));gl.uniform1f(U.photo,calm?1:sign?ease((now-sign)/1800):0);
-    gl.uniform1f(U.touch,touch);gl.uniform2f(U.at,at[0],at[1]);gl.drawArrays(gl.TRIANGLES,0,3);
-  };
-  requestAnimationFrame(draw);
-  return {c,signed(){sign||=performance.now()},touch(e){want=e?1:0;if(e){const r=c.getBoundingClientRect(),k=Math.max(r.width/864,r.height/1080),w=864*k,h=1080*k;at=[(e.clientX-r.left-(r.width-w)*.5)/w,(e.clientY-r.top-(r.height-h)*.2)/h]}},
-    stop(){on=false;gl.getExtension('WEBGL_lose_context')?.loseContext()}};
+  for(const c of [g,l]){ // melt the lower edge into the ground colour
+    const f=c.createLinearGradient(0,H*.5,0,H*.98);f.addColorStop(0,'#0000');f.addColorStop(1,'#000');
+    c.globalCompositeOperation='destination-out';c.fillStyle=f;c.fillRect(0,0,W,H);
+  }
+  photo.className='photo';lines.className='lines';
+  return [lines,photo];
 }
 
 /* ---------- autograph: find the ink, find the pen's path, measure it ---------- */
@@ -370,7 +336,7 @@ function analyse(img,ink){
 function build(p){
   const card=el('section','card');
   ['--ground','--deep','--ink'].forEach((v,i)=>card.style.setProperty(v,p.colour[i]));
-  const print=printer(p.art,p.look),who=el('div','who');who.append(print.c);card.append(who);
+  const who=el('div','who');who.append(...p.art);card.append(who);
   const sig=el('div','sig'),a=p.ink,ink=canvas(a.w,a.h);
   sig.setAttribute('role','img');sig.setAttribute('aria-label','Autograph of '+p.name);
   const mw=innerWidth>=900?innerWidth*.62:innerWidth-40,mh=innerHeight*(innerHeight<560?.4:innerWidth>=900?.4:.28),s=Math.min(mw/a.w,mh/a.h);
@@ -382,7 +348,7 @@ function build(p){
   text.append(h,el('p','role',[p.years&&(p.alive?'Born '+p.years:p.years),p.role].filter(Boolean).join(', ')));
   const f1=el('p','fact1');text.append(f1);p.more.then(()=>f1.textContent=p.facts[0]||'');
   card.append(text);
-  return {p,card,sig,ink,scale:s,run:0,print};
+  return {p,card,sig,ink,scale:s,run:0};
 }
 /* keep the autograph clear of the logo, whatever its shape */
 function fit(v){
@@ -394,7 +360,7 @@ async function write(v,{measure=true,quick=false}={}){
   const run=++v.run,a=v.p.ink,g=v.ink.getContext('2d'),mask=canvas(a.w,a.h),m=mask.getContext('2d');
   v.sig.querySelectorAll('svg,.tag').forEach(e=>e.remove());
   g.clearRect(0,0,a.w,a.h);v.shown=0;
-  if(calm){g.drawImage(a.full,0,0);v.print.signed();v.card.classList.add('signed');return}
+  if(calm){g.drawImage(a.full,0,0);v.card.classList.add('signed');return}
   m.lineCap=m.lineJoin='round';m.strokeStyle='#000';
   // time for each stroke: pen slows a little in tight curves, short pause between strokes
   const time=quick?900:Math.min(4200,1500+a.len*.9),gap=quick?0:Math.min(110,900/a.path.length);
@@ -422,7 +388,7 @@ async function write(v,{measure=true,quick=false}={}){
     };requestAnimationFrame(frame)});
   if(run!==v.run||!v.card.isConnected)return;
   g.globalCompositeOperation='copy';g.drawImage(a.full,0,0);g.globalCompositeOperation='source-over';
-  v.card.classList.add('signed');v.print.signed();
+  v.card.classList.add('signed');
   if(measure)readout(v,run);
 }
 
@@ -446,7 +412,6 @@ let skip=new Set();try{skip=new Set(JSON.parse(localStorage.getItem('undersigned
 const everyone=()=>shuffle(PEOPLE.filter(n=>!skip.has(n)));
 // the first cards come from people very likely to have an autograph, so the opening is short
 const SURE='Albert Einstein|Marilyn Monroe|Walt Disney|Wolfgang Amadeus Mozart|Ludwig van Beethoven|Elvis Presley|Michael Jackson|Nikola Tesla|Charles Darwin|Barack Obama|John F. Kennedy|Winston Churchill|Abraham Lincoln|Mahatma Gandhi|Nelson Mandela|Charles Dickens|Sigmund Freud|Muhammad Ali|John Lennon|Leonardo da Vinci'.split('|');
-let looks=Math.random()*4|0;
 let now={card:$('open'),p:{},run:0},names=(l=>{const a=shuffle(SURE.filter(n=>!skip.has(n)));return [...l.filter(n=>!a.includes(n)),...a]})(everyone()),tint=1,ready=[],filling=null,busy=false,problem='';
 const past=[];
 async function fill(){            // three people are looked up at once, so skipped ones cost no waiting
@@ -475,8 +440,8 @@ function show(p,x=innerWidth/2,y=innerHeight){
   ['--ground','--deep','--ink'].forEach((n,i)=>document.documentElement.style.setProperty(n,p.colour[i]));
   document.querySelector('meta[name=theme-color]').content=p.colour[0];
   if(old){old.run++;
-    if(calm){old.card.remove();old.print?.stop()}
-    else old.card.animate({transform:['none','scale(.92)'],opacity:[1,.25]},{duration:700,easing:'ease-out',fill:'forwards'}),v.card.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`]},{duration:750,easing:'cubic-bezier(.5,0,.15,1)'}).finished.finally(()=>{old.card.remove();old.print?.stop()})}
+    if(calm)old.card.remove()
+    else old.card.animate({transform:['none','scale(.92)'],opacity:[1,.25]},{duration:700,easing:'ease-out',fill:'forwards'}),v.card.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`]},{duration:750,easing:'cubic-bezier(.5,0,.15,1)'}).finished.finally(()=>old.card.remove())}
   document.body.classList.toggle('met',!!p.art);$('back').disabled=!past.length;$('replay').disabled=$('about').disabled=!p.art;
   if(p.art)$('say').textContent='Who is signing?';
   setTimeout(()=>write(v,{measure:!!p.art}).then(()=>{if(now===v&&p.art)$('say').textContent=''}),old&&!calm?420:150);
@@ -527,8 +492,6 @@ $('deck').addEventListener('pointerdown',e=>{if(e.isPrimary)down=[e.clientX,e.cl
 $('deck').addEventListener('pointercancel',()=>down=null);
 $('deck').addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;
   if(dy<-50&&-dy>Math.abs(dx))openSheet();else if(dx>60)back();else if(dx<-60||Math.hypot(dx,dy)<12)next(e.clientX,e.clientY)});
-$('deck').addEventListener('pointermove',e=>now.print?.touch(e));
-for(const n of ['pointerleave','pointercancel'])$('deck').addEventListener(n,()=>now.print?.touch(null));
 let pull=null;
 $('sheet').addEventListener('touchstart',e=>pull=$('sheet').scrollTop<=0?e.touches[0].clientY:null,{passive:true});
 $('sheet').addEventListener('touchend',e=>{if(pull!=null&&e.changedTouches[0].clientY-pull>90&&$('sheet').scrollTop<=0)closeSheet()});
@@ -538,7 +501,7 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||(e.key===' '&&e.target===document.body)){e.preventDefault();next()}
   if(e.key==='ArrowLeft')back();if(e.key==='ArrowUp')openSheet()});
 let width=innerWidth;
-addEventListener('resize',()=>{if(innerWidth===width||!now)return;width=innerWidth;if(!now.p.art)return;const p=now.p,v=build(p);now.run++;now.card.replaceWith(v.card);now.print.stop();now=v;fit(v);v.print.signed();v.ink.getContext('2d').drawImage(p.ink.full,0,0);v.card.classList.add('signed')});
+addEventListener('resize',()=>{if(innerWidth===width||!now)return;width=innerWidth;if(!now.p.art)return;const p=now.p,v=build(p);now.run++;now.card.replaceWith(v.card);now=v;fit(v);v.ink.getContext('2d').drawImage(p.ink.full,0,0);v.card.classList.add('signed')});
 
 /* ---------- opening: the logo is plain HTML, so it shows at once; the first person takes over when ready ---------- */
 stock().catch(()=>{});
