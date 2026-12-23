@@ -30,7 +30,8 @@ button{cursor:pointer;border:0;background:none}
 .card{position:absolute;inset:0;background:var(--ground);color:var(--ink);overflow:hidden;
   display:flex;flex-direction:column;justify-content:flex-end;
   padding:0 max(20px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-.who{position:absolute;inset:0 0 auto 0;height:max(125vw,64%);transform-origin:50% 30%;animation:zoom 16s ease-in-out infinite alternate;will-change:transform}
+.who{position:absolute;inset:0 0 auto 0;height:max(125vw,64%);}
+.who .move{position:absolute;inset:0;transform-origin:50% 30%;animation:zoom 16s ease-in-out infinite alternate;will-change:transform}
 .who canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .card::before{content:"";position:absolute;z-index:1;inset:0 0 auto 0;height:130px;background:linear-gradient(#0b0b0bd9,#0b0b0b00);pointer-events:none}
 .intro::before{display:none}
@@ -41,14 +42,14 @@ button{cursor:pointer;border:0;background:none}
 .card.signed .photo{opacity:.9}
 @keyframes etch{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 
-.sig{position:relative;z-index:2;margin:0 auto 18px;flex:none}
+.sig{position:relative;z-index:2;margin:0 auto 32px;flex:none}
 .sig canvas,.sig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .sig svg{pointer-events:none;opacity:0;transition:opacity .5s}
 .sig svg.on{opacity:1}
 .sig svg *{fill:none;stroke:var(--ink);stroke-width:1.75;vector-effect:non-scaling-stroke}
 .sig svg .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.3,0,.1,1)}
 .sig svg.on .draw{stroke-dashoffset:0}
-.tag{position:absolute;font-weight:700;font-size:14px;line-height:1;white-space:nowrap;background:var(--ink);color:var(--deep);padding:5px 8px;border-radius:99px;opacity:0;transform:translateY(6px);transition:.4s;pointer-events:none}
+.tag{position:absolute;font-weight:700;font-size:14px;line-height:1;white-space:nowrap;background:var(--ink);color:var(--deep);padding:6px 10px;border-radius:99px;opacity:0;transform:translateY(6px);transition:.4s;pointer-events:none}
 .tag.on{opacity:1;transform:none}
 
 .text{position:relative;min-height:136px}
@@ -110,9 +111,9 @@ dt{font-size:15px;line-height:1.3}dd{margin:0;font-size:44px;line-height:1.05;le
 #sheet .src{font-size:13px;margin-top:22px;overflow-wrap:anywhere}
 
 @media(min-width:900px){
-  .who{inset:0 0 0 42%;height:auto;-webkit-mask-image:linear-gradient(90deg,#0000,#000 55%);mask-image:linear-gradient(90deg,#0000,#000 55%)}
+  .who{inset:0 0 0 36%;height:auto}
   .card:not(.intro){padding:0 5vw 128px}.intro .role{font-size:22px}.card:not(.intro) .text{max-width:46vw}
-  .sig{margin:0 0 28px}
+  .sig{margin:0 0 46px}
   h1{font-size:clamp(56px,6vw,96px)}h1.long{font-size:clamp(44px,4.6vw,70px)}
   .text{min-height:230px}.role{font-size:19px}
   .fact1{display:block;max-width:40ch;margin:18px 0 0;font-size:18px}
@@ -120,7 +121,8 @@ dt{font-size:15px;line-height:1.3}dd{margin:0;font-size:44px;line-height:1.05;le
   #brand{left:5vw;top:32px}#say{right:5vw;top:32px}
   #sheet{inset:16px 16px 16px auto;width:480px;max-height:none;border-radius:28px;transform:translateX(110%)}
 }
-@media(max-height:560px){.who{inset:0 0 0 45%;height:auto}.text{min-height:80px}.card{padding-bottom:88px}h1,h1.long{font-size:32px}}
+@media(min-width:900px),(max-height:560px){.who{--m:linear-gradient(90deg,#0000 0,#00000005 6%,#00000014 12%,#00000030 19%,#0000005c 27%,#00000094 36%,#000000c7 45%,#000000eb 54%,#000 64%);-webkit-mask-image:var(--m);mask-image:var(--m)}}
+@media(max-height:560px){.who{inset:0 0 0 38%;height:auto}.text{min-height:72px}.card,.card:not(.intro){padding-bottom:84px}.sig{margin:0 0 26px}#bar{padding-bottom:calc(14px + env(safe-area-inset-bottom))}#bar button{height:48px}#bar .round{width:48px}#about,#next{flex:0 0 120px!important}.fact1{display:none}.role{font-size:17px}h1,h1.long{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -336,10 +338,10 @@ function analyse(img,ink){
 function build(p){
   const card=el('section','card');
   ['--ground','--deep','--ink'].forEach((v,i)=>card.style.setProperty(v,p.colour[i]));
-  const who=el('div','who');who.append(...p.art);card.append(who);
+  const who=el('div','who'),move=el('div','move');move.append(...p.art);who.append(move);card.append(who);
   const sig=el('div','sig'),a=p.ink,ink=canvas(a.w,a.h);
   sig.setAttribute('role','img');sig.setAttribute('aria-label','Autograph of '+p.name);
-  const mw=innerWidth>=900?innerWidth*.62:innerWidth-40,mh=innerHeight*(innerHeight<560?.4:innerWidth>=900?.4:.28),s=Math.min(mw/a.w,mh/a.h);
+  const mw=innerHeight<560?innerWidth*.5:innerWidth>=900?innerWidth*.62:innerWidth-40,mh=innerHeight*(innerHeight<560?.4:innerWidth>=900?.4:.28),s=Math.min(mw/a.w,mh/a.h);
   sig.style.width=a.w*s+'px';sig.style.height=a.h*s+'px';
   sig.append(ink);card.append(sig);
   const text=el('div','text');
@@ -352,7 +354,7 @@ function build(p){
 }
 /* keep the autograph clear of the logo, whatever its shape */
 function fit(v){
-  const top=v.sig.offsetTop,h=v.sig.offsetHeight,w=v.sig.offsetWidth,room=top+h-(innerHeight<560?56:112);
+  const top=v.sig.offsetTop,h=v.sig.offsetHeight,w=v.sig.offsetWidth,room=top+h-(innerHeight<560?100:innerWidth<900?122:142);
   if(h>room&&room>30){const k=room/h;v.sig.style.width=w*k+'px';v.sig.style.height=h*k+'px';v.scale*=k}
 }
 
@@ -395,12 +397,12 @@ async function write(v,{measure=true,quick=false}={}){
 /* the quick "analysis" pass over the finished autograph */
 async function readout(v,run){
   const a=v.p.ink,{w,h}=a,k=Math.min(w,h)*.12,r=Math.tan(a.slant*Math.PI/180),X=w*.5;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');const pad=innerWidth<900?11:18,P=pad/(v.sig.offsetWidth/w);svg.setAttribute('viewBox',`${-P} ${-P} ${w+2*P} ${h+2*P}`);svg.style.cssText=`inset:${-pad}px;width:calc(100% + ${2*pad}px);height:calc(100% + ${2*pad}px)`;
   const add=(d,draw)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);if(draw){p.setAttribute('pathLength','1');p.setAttribute('class','draw')}svg.append(p)};
-  add(`M0 ${k}V0H${k}M${w-k} 0H${w}V${k}M${w} ${h-k}V${h}H${w-k}M${k} ${h}H0V${h-k}`);
+  const a0=-P,x1=w+P,y1=h+P;add(`M${a0} ${a0+k}V${a0}H${a0+k}M${x1-k} ${a0}H${x1}V${a0+k}M${x1} ${y1-k}V${y1}H${x1-k}M${a0+k} ${y1}H${a0}V${y1-k}`);
   for(let i=1;i<6;i++){const x=w*i/6;add(`M${x-r*h/2} ${h}L${x+r*h/2} 0`,true)}
   v.sig.append(svg);
-  const tags=[[`${Math.abs(a.slant)}° ${a.slant<0?'back':'forward'} slant`,'left:0;top:-30px'],[`${a.loops} ${a.loops===1?'loop':'loops'}`,v.sig.offsetWidth<250?'left:calc(100% + 10px);bottom:0':'right:0;top:-30px']].map(([t,s])=>{const e=el('span','tag',t);e.style.cssText=s;v.sig.append(e);return e});
+  const tags=[[`${Math.abs(a.slant)}° ${a.slant<0?'back':'forward'} slant`,`left:${-pad}px;top:${-pad-38}px`],[`${a.loops} ${a.loops===1?'loop':'loops'}`,v.sig.offsetWidth<250?`left:calc(100% + ${pad+12}px);bottom:${-pad}px`:`right:${-pad}px;top:${-pad-38}px`]].map(([t,s])=>{const e=el('span','tag',t);e.style.cssText=s;v.sig.append(e);return e});
   await wait(60);svg.classList.add('on');
   for(const t of tags){await wait(260);t.classList.add('on')}
   await wait(2300);if(run!==v.run)return;
