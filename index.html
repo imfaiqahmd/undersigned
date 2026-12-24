@@ -249,6 +249,8 @@ function facts(article,name){
   return {intro,facts:pick.map(f=>f.s)};
 }
 
+/* Wikipedia often ends its short description with the years, which the card already shows */
+const trim=t=>t.replace(/\s*\((?=[^()]*\d)[^()]*(?:born|died|b\.|d\.|c\.|\d\s*[–—-]|\d{3,4})[^()]*\)/gi,'').replace(/,?\s+born\s+(?:in\s+)?(?:\w+\s+){0,2}\d{4}$/i,'').trim();
 async function person(title,colour){
   const w=await api('en.wikipedia.org',{action:'query',titles:title,redirects:'1',prop:'pageimages|pageprops|description|info',piprop:'thumbnail|name',pithumbsize:'960',inprop:'url'});
   const p=w.query?.pages?.[0], qid=p?.pageprops?.wikibase_item;
@@ -264,7 +266,7 @@ async function person(title,colour){
   const [sb,pb]=await Promise.all([picture(si.thumburl||si.url),face]);
   const name=p.title.replace(/\s*\(.*\)$/,'');
   const credit=(i,what)=>i&&{what,url:i.descriptionurl,by:plain(i.extmetadata?.Artist?.value).slice(0,90),licence:plain(i.extmetadata?.LicenseShortName?.value)};
-  const card={name,colour,url:p.fullurl,role:p.description||'',years:year(born[0])+(died.length?'–'+year(died[0]):''),alive:!died.length,intro:'',facts:[],
+  const card={name,colour,url:p.fullurl,role:born.length?trim(p.description||''):p.description||'',years:year(born[0])+(died.length?'–'+year(died[0]):''),alive:!died.length,intro:'',facts:[],
     ink:analyse(sb,colour[2]),art:portrait(pb,colour),credits:[credit(pi,'Photo'),credit(si,'Autograph')].filter(Boolean)};
   card.more=api('en.wikipedia.org',{action:'query',titles:p.title,prop:'extracts',explaintext:'1'}).then(j=>Object.assign(card,facts(j.query.pages[0].extract||'',name))).catch(()=>{});
   return card;
